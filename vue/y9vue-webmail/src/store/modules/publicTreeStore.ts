@@ -25,14 +25,6 @@ export const usePublicTreeStore = defineStore('publicTreeStore', {
                                     item.title_icon = 'ri-slack-line';
                                     item.hasChild = true;
                                     item.newName = item.name;
-                                    const selectType =
-                                        usePublicTreeStore().publicTreeSetting.itemInterface.params.treeType;
-                                    // if (selectType == 'tree_type_person' || selectType === 'tree_type_org_person') {
-                                    //     let res = await getAllPersonsCount(item.id, item.orgType);
-                                    //     item.newName = item.name + "(" + res.data + ")";
-                                    //     item.personCount = res.data
-                                    // }
-
                                     //判断是否有权限删除
                                     const guidPathArr = item.guidPath.split(',');
                                     const parentId = JSON.parse(sessionStorage.getItem('ssoUserInfo')).parentId;
@@ -310,13 +302,6 @@ export const usePublicTreeStore = defineStore('publicTreeStore', {
                             item.hasChild = true;
                             item.newName = item.name;
 
-                            const selectType = usePublicTreeStore().publicTreeSetting.itemInterface.params.treeType;
-                            // if (selectType == 'tree_type_person' || selectType === 'tree_type_org_person') {
-                            //     let res = await getAllPersonsCount(item.id, item.orgType);
-                            //     item.newName = item.name + "(" + res.data + ")";
-                            //     item.personCount = res.data
-                            // }
-
                             const isGlobalManager = JSON.parse(sessionStorage.getItem('ssoUserInfo')).globalManager;
                             if (!isGlobalManager) {
                                 item.delete_icon = false;
@@ -392,13 +377,6 @@ export const usePublicTreeStore = defineStore('publicTreeStore', {
                                     case 'Department': //部门
                                         item.title_icon = 'ri-slack-line';
                                         item.hasChild = true;
-                                        const selectType =
-                                            usePublicTreeStore().publicTreeSetting.itemInterface.params.treeType;
-                                        // if (selectType == 'tree_type_person' || selectType === 'tree_type_org_person') {
-                                        //     let res = await getAllPersonsCount(item.id, item.orgType);
-                                        //     item.newName = item.name + "(" + res.data + ")";
-                                        //     item.personCount = res.data
-                                        // }
                                         break;
                                     case 'Group': //组
                                         item.title_icon = 'ri-shield-star-line';

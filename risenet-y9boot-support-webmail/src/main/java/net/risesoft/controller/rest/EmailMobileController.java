@@ -33,6 +33,7 @@ import net.risesoft.controller.dto.EmailDetailDTO;
 import net.risesoft.controller.dto.EmailFolderDTO;
 import net.risesoft.controller.dto.EmailListDTO;
 import net.risesoft.controller.dto.EmailSearchDTO;
+import net.risesoft.controller.dto.EmailTodoCountDTO;
 import net.risesoft.enums.platform.org.OrgTreeTypeEnum;
 import net.risesoft.enums.platform.org.OrgTypeEnum;
 import net.risesoft.james.entity.JamesAddressBook;
@@ -431,15 +432,15 @@ public class EmailMobileController {
     }
 
     /**
-     * 待办数量列表
-     * 
-     * @param tenantId 租户id
-     * @param userId 用户id
-     * @return {@code Y9Result<Object>}
-     * @throws MessagingException 通讯异常
+     * 统计收件箱未读数，以及草稿箱、已发送和回收站的邮件总数。
+     *
+     * @param tenantId 请求头 {@code auth-tenantId} 中的租户 ID
+     * @param userId 请求头 {@code auth-userId} 中的人员 ID
+     * @return 默认文件夹的邮件数统计，响应使用 IMAP 文件夹名并省略计数为 0 的字段
+     * @throws MessagingException 读取文件夹邮件数量失败时抛出
      */
     @GetMapping(value = "/todoList")
-    public Y9Result<Object> todoList(@RequestHeader(value = "auth-tenantId") String tenantId,
+    public Y9Result<EmailTodoCountDTO> todoList(@RequestHeader(value = "auth-tenantId") String tenantId,
         @RequestHeader(value = "auth-userId") String userId) throws MessagingException {
         Y9LoginUserHolder.setTenantId(tenantId);
         UserInfo userInfo = userApi.get(tenantId, userId).getData();
@@ -448,8 +449,7 @@ public class EmailMobileController {
         String emailAddress = jamesUserService.getEmailAddressByPersonId(userId);
         EmailThreadLocalHolder.setEmailAddress(emailAddress);
         String personId = Y9LoginUserHolder.getUserInfo().getPersonId();
-        Map<String, Object> todoList = emailService.getTodoCount(personId);
-        return Y9Result.success(todoList);
+        return Y9Result.success(emailService.getTodoCount(personId));
     }
 
     /**

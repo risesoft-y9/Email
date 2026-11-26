@@ -70,12 +70,3 @@ export const deleteEml = async (ids) => {
         data: data
     });
 };
-
-export const getAttById = async (importEmlId) => {
-    return await emailRequest({
-        url: '/api/rest/importEml/getAttById',
-        method: 'GET',
-        cType: false,
-        params: { importEmlId: importEmlId }
-    });
-};

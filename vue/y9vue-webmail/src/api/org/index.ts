@@ -48,18 +48,3 @@ export const searchByName = async (params) => {
         params: { name: params.key, treeType: params.treeType }
     });
 };
-
-/**
- * 获取人员数
- * @param {*} ID
- * @param {*} orgType
- * @returns
- */
-export const getAllPersonsCount = async (id, orgType) => {
-    return await platformRequest({
-        url: '/api/org/getAllPersonsCount',
-        method: 'GET',
-        cType: false,
-        params: { id: id, orgType: orgType }
-    });
-};

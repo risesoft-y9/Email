@@ -54,31 +54,6 @@ public class EmailFolderController {
     }
 
     /**
-     * 默认文件夹列表
-     * 
-     * @return {@code Y9Result<List<}{@link EmailFolderDTO}{@code >>}
-     */
-    @RiseLog(operationName = "获取默认文件夹列表")
-    @GetMapping(value = "/defaultList")
-    public Y9Result<List<EmailFolderDTO>> defaultList() throws MessagingException {
-        List<EmailFolderDTO> emailFolderList = emailFolderService.getDefaultFolderList();
-        return Y9Result.success(emailFolderList);
-    }
-
-    /**
-     * 自定义文件夹列表
-     * 
-     * @return {@code Y9Result<List<}{@link EmailFolderDTO}{@code >>}
-     * @throws MessagingException 通讯异常
-     */
-    @RiseLog(operationName = "获取自定义文件夹列表")
-    @GetMapping(value = "/customList")
-    public Y9Result<List<EmailFolderDTO>> customList() throws MessagingException {
-        List<EmailFolderDTO> emailFolderList = emailFolderService.list();
-        return Y9Result.success(emailFolderList);
-    }
-
-    /**
      * 所有文件夹列表，包括默认文件夹和自定义文件夹列表
      *
      * @return {@code Y9Result<Map<String, Object>>}

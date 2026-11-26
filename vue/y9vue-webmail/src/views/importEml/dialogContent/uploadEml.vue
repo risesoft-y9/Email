@@ -59,8 +59,7 @@
     const uploadRef = ref<UploadInstance>();
     const data = reactive({
         fileList: [],
-        headers: {},
-        actions: import.meta.env.VUE_APP_CONTEXT + 'api/rest/impExp/importOrgXml'
+        headers: {}
     });
 
     const props = defineProps({
@@ -79,7 +78,7 @@
 
     let loading = ref(false);
 
-    let { fileList, headers, actions } = toRefs(data);
+    let { fileList, headers } = toRefs(data);
 
     const submitUpload = () => {
         if (fileList.value.length > 0) {
