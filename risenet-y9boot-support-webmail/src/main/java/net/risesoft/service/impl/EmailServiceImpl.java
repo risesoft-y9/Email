@@ -822,6 +822,7 @@ public class EmailServiceImpl extends MailHelper implements EmailService {
         email.setSubject(parser.getSubject());
         email.setFrom(parser.getFrom());
         email.setSendTime(mimeMessage.getSentDate());
+        email.setText(parser.getPlainContent());
         email.setRichText(getRichText(parser));
         email.setEmailAttachmentDTOList(parseEmailAttachmentList(parser.getAttachmentList()));
         email.setToEmailAddressList(getEmailAddressList(parser, Message.RecipientType.TO));
@@ -907,8 +908,8 @@ public class EmailServiceImpl extends MailHelper implements EmailService {
         MimeMultipart rootMimeMultipart = new MimeMultipart();
 
         MimeMultipart alternativeMultipart = new MimeMultipart(EmailConst.ALTERNATIVE);
-        addHtml(alternativeMultipart, email.getRichText());
         addText(alternativeMultipart, email.getText());
+        addHtml(alternativeMultipart, email.getRichText());
 
         rootMimeMultipart.addBodyPart(getBaseBodyPart(alternativeMultipart));
 
