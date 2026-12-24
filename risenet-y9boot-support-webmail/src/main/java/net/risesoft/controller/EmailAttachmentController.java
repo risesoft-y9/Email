@@ -1,5 +1,7 @@
 package net.risesoft.controller;
 
+import java.io.InputStream;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -16,7 +18,6 @@ import net.risesoft.log.OperationTypeEnum;
 import net.risesoft.log.annotation.RiseLog;
 import net.risesoft.pojo.Y9Result;
 import net.risesoft.service.EmailAttachmentService;
-import net.risesoft.y9.Y9Context;
 import net.risesoft.y9.configuration.Y9Properties;
 import net.risesoft.y9public.entity.Y9FileStore;
 import net.risesoft.y9public.service.Y9FileStoreService;
@@ -103,8 +104,10 @@ public class EmailAttachmentController {
     public Y9Result<String> uploadFile(MultipartFile file) throws Exception {
         String originalFilename = file.getOriginalFilename();
         String fileName = FilenameUtils.getName(originalFilename);
-        String fullPath = Y9FileStore.buildPath(Y9Context.getSystemName());
-        Y9FileStore y9FileStore = y9FileStoreService.uploadFile(file.getInputStream(), fullPath, fileName);
+        Y9FileStore y9FileStore;
+        try (InputStream inputStream = file.getInputStream()) {
+            y9FileStore = y9FileStoreService.uploadFile(inputStream, fileName);
+        }
         String webmailBaseUrl = y9Properties.getCommon().getWebmailBaseUrl();
         return Y9Result.success(webmailBaseUrl + "/s/" + y9FileStore.getRealFileName());
     }

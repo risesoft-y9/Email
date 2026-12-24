@@ -49,6 +49,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.Lists;
+import com.google.common.io.Closer;
 import com.google.common.net.MediaType;
 
 import lombok.RequiredArgsConstructor;
@@ -220,37 +221,39 @@ public class ImportEmlServiceImpl implements ImportEmlService {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         sdf.setTimeZone(timeZone);
         emlDTO.setDateTime(sdf.format(message.getDate()));
-        if (message.getBody() instanceof TextBody) {
-            TextBody textBody = (TextBody)message.getBody();
-            emlDTO = outputContentInText(message.getHeader(), textBody, emlDTO);
-        } else {
-            MultipartImpl body = (MultipartImpl)message.getBody();
-            List<Entity> bodyParts = body.getBodyParts();
-            // 邮件附件和内容
-            emlDTO = outputContentAndAttachments(bodyParts, emlDTO);
-        }
+        try (Closer attachmentStreams = Closer.create()) {
+            if (message.getBody() instanceof TextBody) {
+                TextBody textBody = (TextBody)message.getBody();
+                emlDTO = outputContentInText(message.getHeader(), textBody, emlDTO);
+            } else {
+                MultipartImpl body = (MultipartImpl)message.getBody();
+                List<Entity> bodyParts = body.getBodyParts();
+                // 邮件附件和内容
+                emlDTO = outputContentAndAttachments(bodyParts, emlDTO, attachmentStreams);
+            }
 
-        Optional<ImportEml> emlOptional = importEmlRepository.findByMessageId(emlDTO.getMessageId());
-        if (emlOptional.isEmpty()) {
-            ImportEml eml = new ImportEml();
-            eml.setId(Y9IdGenerator.genId());
-            eml.setPersonId(Y9LoginUserHolder.getPersonId());
-            eml.setMessageId(emlDTO.getMessageId());
-            eml.setSubject(emlDTO.getSubject());
-            eml.setFrom(emlDTO.getFrom());
-            eml.setTo(addressToString(message.getTo()));
-            eml.setCc(addressToString(message.getCc()));
-            eml.setBcc(addressToString(message.getBcc()));
-            eml.setDateTime(emlDTO.getDateTime());
-            eml.setTextContent(emlDTO.getTextContent());
-            eml.setHtmlContent(emlDTO.getHtmlContent());
-            eml.setExistAttchMent(!emlDTO.getAttachments().isEmpty());
-            eml = importEmlRepository.save(eml);
-            if (!emlDTO.getAttachments().isEmpty()) {
-                List<MutableTriple<String, Long, InputStream>> attachments = emlDTO.getAttachments();
-                for (MutableTriple<String, Long, InputStream> attachment : attachments) {
-                    importEmlAttchMentsService.saveAttachments(eml.getId(), attachment.getLeft(), attachment.getMiddle(),
-                        attachment.getRight());
+            Optional<ImportEml> emlOptional = importEmlRepository.findByMessageId(emlDTO.getMessageId());
+            if (emlOptional.isEmpty()) {
+                ImportEml eml = new ImportEml();
+                eml.setId(Y9IdGenerator.genId());
+                eml.setPersonId(Y9LoginUserHolder.getPersonId());
+                eml.setMessageId(emlDTO.getMessageId());
+                eml.setSubject(emlDTO.getSubject());
+                eml.setFrom(emlDTO.getFrom());
+                eml.setTo(addressToString(message.getTo()));
+                eml.setCc(addressToString(message.getCc()));
+                eml.setBcc(addressToString(message.getBcc()));
+                eml.setDateTime(emlDTO.getDateTime());
+                eml.setTextContent(emlDTO.getTextContent());
+                eml.setHtmlContent(emlDTO.getHtmlContent());
+                eml.setExistAttchMent(!emlDTO.getAttachments().isEmpty());
+                eml = importEmlRepository.save(eml);
+                if (!emlDTO.getAttachments().isEmpty()) {
+                    List<MutableTriple<String, Long, InputStream>> attachments = emlDTO.getAttachments();
+                    for (MutableTriple<String, Long, InputStream> attachment : attachments) {
+                        importEmlAttchMentsService.saveAttachments(eml.getId(), attachment.getLeft(),
+                            attachment.getMiddle(), attachment.getRight());
+                    }
                 }
             }
         }
@@ -267,17 +270,19 @@ public class ImportEmlServiceImpl implements ImportEmlService {
      *
      * @param bodyParts 邮件内容体
      * @param entry 数据对象
+     * @param attachmentStreams 负责关闭附件输入流
      * @throws IOException 异常处理
      */
-    private EmlResult outputContentAndAttachments(List<Entity> bodyParts, EmlResult entry) throws IOException {
+    private EmlResult outputContentAndAttachments(List<Entity> bodyParts, EmlResult entry, Closer attachmentStreams)
+        throws IOException {
         for (Entity bodyPart : bodyParts) {
             Body bodyContent = bodyPart.getBody();
             String dispositionType = bodyPart.getDispositionType();
             if (ContentDispositionField.DISPOSITION_TYPE_ATTACHMENT.equals(dispositionType)) {
                 // 正常的附件文件
                 BinaryBody binaryBody = (BinaryBody)bodyContent;
-                entry.getAttachments()
-                    .add(MutableTriple.of(bodyPart.getFilename(), binaryBody.size(), binaryBody.getInputStream()));
+                entry.getAttachments().add(MutableTriple.of(bodyPart.getFilename(), binaryBody.size(),
+                    attachmentStreams.register(binaryBody.getInputStream())));
                 continue;
             }
             if (bodyContent instanceof TextBody) {
@@ -286,7 +291,7 @@ public class ImportEmlServiceImpl implements ImportEmlService {
                 outputContentInText(bodyPart.getHeader(), textBody, entry);
             } else if (bodyContent instanceof Multipart) {
                 MultipartImpl multipart = (MultipartImpl)bodyContent;
-                outputContentAndAttachments(multipart.getBodyParts(), entry);
+                outputContentAndAttachments(multipart.getBodyParts(), entry, attachmentStreams);
             } else if (bodyContent instanceof BinaryBody) {
                 BinaryBody binaryBody = (BinaryBody)bodyContent;
                 outputContentInAttachment(bodyPart.getHeader(), binaryBody, entry);
