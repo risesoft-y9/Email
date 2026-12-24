@@ -205,35 +205,11 @@ export const quickReplyEmail = async (folder, uid, richText) => {
 };
 
 /**
- * 撤回
- */
-export const withDrawEmail = async (params) => {
-    return await emailRequest({
-        url: '/api/email/withDraw',
-        method: 'GET',
-        cType: false,
-        params: params
-    });
-};
-
-/**
  * 转发
  */
 export const forwardPageEmail = async (folder, uid) => {
     return await emailRequest({
         url: `/api/standard/email/forward/${folder}/${uid}`,
-        method: 'GET',
-        cType: false
-    });
-};
-
-/**
- * 最近联系人列表
- * /api/email/contact
- */
-export const contactEmail = async () => {
-    return await emailRequest({
-        url: '/api/email/contact',
         method: 'GET',
         cType: false
     });

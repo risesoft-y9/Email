@@ -1,8 +1,6 @@
 package net.risesoft.controller;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
@@ -13,13 +11,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 
-import net.risesoft.api.platform.org.PersonApi;
-import net.risesoft.controller.dto.EmailContactDTO;
 import net.risesoft.controller.dto.EmailDTO;
 import net.risesoft.controller.dto.EmailDetailDTO;
 import net.risesoft.controller.dto.EmailListDTO;
@@ -29,7 +24,6 @@ import net.risesoft.log.annotation.RiseLog;
 import net.risesoft.pojo.Y9Page;
 import net.risesoft.pojo.Y9Result;
 import net.risesoft.service.EmailService;
-import net.risesoft.y9.Y9LoginUserHolder;
 
 @RestController(value = "standardEmailController")
 @RequestMapping("/api/standard/email")
@@ -37,7 +31,6 @@ import net.risesoft.y9.Y9LoginUserHolder;
 public class EmailController {
 
     private final EmailService emailService;
-    private final PersonApi personApi;
 
     /**
      * 删除邮件
@@ -283,47 +276,5 @@ public class EmailController {
     public Y9Result<Object> send(String messageId) throws Exception {
         emailService.send(messageId);
         return Y9Result.successMsg("发送成功");
-    }
-
-    /**
-     * 待办数量列表
-     *
-     * @return {@code Y9Result<Object>}
-     * @throws MessagingException 通讯异常
-     */
-    @RiseLog(operationName = "获取待办数量列表")
-    @GetMapping(value = "/todoList")
-    public Y9Result<Object> todoList() throws MessagingException {
-        String personId = Y9LoginUserHolder.getUserInfo().getPersonId();
-        Map<String, Object> todoList = emailService.getTodoCount(personId);
-        return Y9Result.success(todoList);
-    }
-
-    /**
-     * 最近联系人列表
-     *
-     * @return {@code Y9Result<Object>}
-     * @throws MessagingException 接收异常
-     * @throws IOException IO异常
-     */
-    @RiseLog(operationName = "获取最近联系人列表")
-    @ResponseBody
-    @RequestMapping(value = "/contact")
-    public Y9Result<Object> contactPerson() throws Exception {
-        List<EmailContactDTO> contactPerson = emailService.contactPerson();
-        return Y9Result.success(contactPerson);
-    }
-
-    /**
-     * 邮件地址/姓名 关联
-     * 
-     * @param search 邮件地址/姓名
-     * 
-     * @return {@code Y9Result<Object>}
-     */
-    @RiseLog(operationName = "邮件地址/姓名关联")
-    @GetMapping(value = "/addressRelevancy")
-    public Y9Result<Object> addressRelevancy(String search) {
-        return Y9Result.success(emailService.addressRelevancy(search));
     }
 }

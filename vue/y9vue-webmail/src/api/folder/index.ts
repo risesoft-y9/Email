@@ -12,20 +12,6 @@ import qs from 'qs';
 const folderRequest = Request();
 
 /**
- * 获取文件夹列表
- * @param params
- * @returns
- */
-export const getFolderList = async (params) => {
-    return await folderRequest({
-        url: '/api/standard/emailFolder/customList',
-        method: 'GET',
-        cType: false,
-        params: params
-    });
-};
-
-/**
  * 获取所有文件夹列表
  * @returns
  */

@@ -41,7 +41,7 @@ public class ImportEmlAttchMentsServiceImpl implements ImportEmlAttchMentsServic
     }
 
     @Override
-    public void saveAttchMents(String importEmlId, String fileName, Long fileSize, InputStream file) {
+    public void saveAttachments(String importEmlId, String fileName, Long fileSize, InputStream file) {
         try {
             LocalDate currentDate = LocalDate.now();
             String fullPath = Y9FileStore.buildPath(Y9Context.getSystemName(), "eml-attchMents",

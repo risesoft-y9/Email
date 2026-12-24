@@ -46,7 +46,6 @@ export const constantRoutes: Array<any> = [
 //asyncRoutes需求动态判断权限并动态添加的页面  这里的路由模块顺序也是菜单显示的顺序（位置：src->router->modules）
 export const asyncRoutes = [
     ...authRouter,
-    // homeRouter,
     // 引入其他模块路由
     ...menuRouter,
     emailDetailRouter,

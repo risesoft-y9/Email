@@ -64,6 +64,7 @@ import net.risesoft.controller.dto.EmailDTO;
 import net.risesoft.controller.dto.EmailDetailDTO;
 import net.risesoft.controller.dto.EmailListDTO;
 import net.risesoft.controller.dto.EmailSearchDTO;
+import net.risesoft.controller.dto.EmailTodoCountDTO;
 import net.risesoft.controller.dto.ToDTO;
 import net.risesoft.enums.platform.org.OrgTreeTypeEnum;
 import net.risesoft.enums.platform.org.OrgTypeEnum;
@@ -260,28 +261,12 @@ public class EmailServiceImpl extends MailHelper implements EmailService {
     }
 
     @Override
-    public Map<String, Object> getTodoCount(String personId) throws MessagingException {
-        Map<String, Object> data = new HashMap<>();
-
+    public EmailTodoCountDTO getTodoCount(String personId) throws MessagingException {
         int draftCount = getCountByFolder(DefaultFolder.DRAFTS.getName(), false);
-        if (draftCount != 0) {
-            data.put(DefaultFolder.DRAFTS.getName(), draftCount);
-        }
-
-        int receivedCount = getCountByFolder(DefaultFolder.INBOX.getName(), true);
-        if (0 != receivedCount) {
-            data.put(DefaultFolder.INBOX.getName(), receivedCount);
-        }
-
-        int sendCount = getCountByFolder(DefaultFolder.SENT.getName(), false);
-        if (0 != sendCount) {
-            data.put(DefaultFolder.SENT.getName(), sendCount);
-        }
-        int deletedCount = getCountByFolder(DefaultFolder.TRASH.getName(), false);
-        if (0 != deletedCount) {
-            data.put(DefaultFolder.TRASH.getName(), deletedCount);
-        }
-        return data;
+        int inboxUnreadCount = getCountByFolder(DefaultFolder.INBOX.getName(), true);
+        int sentCount = getCountByFolder(DefaultFolder.SENT.getName(), false);
+        int trashCount = getCountByFolder(DefaultFolder.TRASH.getName(), false);
+        return new EmailTodoCountDTO(draftCount, inboxUnreadCount, sentCount, trashCount);
     }
 
     @Override
@@ -679,9 +664,7 @@ public class EmailServiceImpl extends MailHelper implements EmailService {
             if (OrgTypeEnum.PERSON.getEnName().equals(ou.getOrgType().getEnName())) {
                 Person person = (Person)ou;
                 String email = getJamesUserService().getEmailAddressByPersonId(ou.getId());
-                if (StringUtils.isEmpty(email)) {
-                    email = "未注册邮箱";
-                } else {
+                if (StringUtils.isNotBlank(email)) {
                     person.setEmail(email);
                 }
                 orgUnits.add(person);
@@ -839,6 +822,7 @@ public class EmailServiceImpl extends MailHelper implements EmailService {
         email.setSubject(parser.getSubject());
         email.setFrom(parser.getFrom());
         email.setSendTime(mimeMessage.getSentDate());
+        email.setText(parser.getPlainContent());
         email.setRichText(getRichText(parser));
         email.setEmailAttachmentDTOList(parseEmailAttachmentList(parser.getAttachmentList()));
         email.setToEmailAddressList(getEmailAddressList(parser, Message.RecipientType.TO));
@@ -924,8 +908,8 @@ public class EmailServiceImpl extends MailHelper implements EmailService {
         MimeMultipart rootMimeMultipart = new MimeMultipart();
 
         MimeMultipart alternativeMultipart = new MimeMultipart(EmailConst.ALTERNATIVE);
-        addHtml(alternativeMultipart, email.getRichText());
         addText(alternativeMultipart, email.getText());
+        addHtml(alternativeMultipart, email.getRichText());
 
         rootMimeMultipart.addBodyPart(getBaseBodyPart(alternativeMultipart));
 

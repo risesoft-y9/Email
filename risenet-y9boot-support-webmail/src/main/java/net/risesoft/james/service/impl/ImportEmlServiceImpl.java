@@ -249,7 +249,7 @@ public class ImportEmlServiceImpl implements ImportEmlService {
             if (!emlDTO.getAttachments().isEmpty()) {
                 List<MutableTriple<String, Long, InputStream>> attachments = emlDTO.getAttachments();
                 for (MutableTriple<String, Long, InputStream> attachment : attachments) {
-                    importEmlAttchMentsService.saveAttchMents(eml.getId(), attachment.getLeft(), attachment.getMiddle(),
+                    importEmlAttchMentsService.saveAttachments(eml.getId(), attachment.getLeft(), attachment.getMiddle(),
                         attachment.getRight());
                 }
             }

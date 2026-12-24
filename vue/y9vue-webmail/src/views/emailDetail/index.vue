@@ -45,10 +45,6 @@
                     <i class="ri-send-plane-line"></i>
                     <span>&nbsp;{{ $t('转发') }}</span>
                 </el-button>
-                <!--                <el-button v-if="(flag==-2)" class="global-btn-third" @click="withDraw">
-                                    <i class="ri-arrow-go-back-line"></i>
-                                    <span>&nbsp;{{ $t("撤回") }}</span>
-                                </el-button>-->
                 <el-button
                     :size="fontSizeObj.buttonSize"
                     :style="{ fontSize: fontSizeObj.baseFontSize }"
@@ -279,7 +275,7 @@
 <script lang="ts" setup>
     import { useRouter } from 'vue-router';
     import { inject, onMounted, reactive, ref, toRefs, watch } from 'vue';
-    import { deleteEmail, deleteForeverEmail, emailDetail, quickReplyEmail, withDrawEmail } from '@/api/email/index';
+    import { deleteEmail, deleteForeverEmail, emailDetail, quickReplyEmail } from '@/api/email/index';
     import { useI18n } from 'vue-i18n';
     import settings from '@/settings';
     import y9_storage from '@/utils/storage';
@@ -377,30 +373,6 @@
         let folder = email.value.folder;
         let uid = email.value.uid;
         router.push({ path: '/writing/forward', query: { folder: folder, uid: uid } });
-    }
-
-    //撤回
-    async function withDraw() {
-        let emailId = email.value.folder;
-        let result = await withDrawEmail({ emailId: emailId });
-        if (result.success) {
-            ElNotification({
-                title: t('成功'), //result.success ? t('成功') : t('失败'),
-                message: result.msg, //result.msg,
-                type: 'success', //result.success ? 'success' : 'error',
-                duration: 2000,
-                offset: 80
-            });
-            router.push({ path: '/sent' });
-        } else {
-            ElNotification({
-                title: t('失败'), //result.success ? t('成功') : t('失败'),
-                message: result.msg, //result.msg,
-                type: 'error', //result.success ? 'success' : 'error',
-                duration: 2000,
-                offset: 80
-            });
-        }
     }
 
     //删除
