@@ -1,7 +1,6 @@
 package net.risesoft.james.service.impl;
 
 import java.io.InputStream;
-import java.time.LocalDate;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
@@ -14,7 +13,6 @@ import net.risesoft.id.Y9IdGenerator;
 import net.risesoft.james.entity.ImportEmlAttchMents;
 import net.risesoft.james.repository.ImportEmlAttchMentsRepository;
 import net.risesoft.james.service.ImportEmlAttchMentsService;
-import net.risesoft.y9.Y9Context;
 import net.risesoft.y9.configuration.Y9Properties;
 import net.risesoft.y9public.entity.Y9FileStore;
 import net.risesoft.y9public.service.Y9FileStoreService;
@@ -43,10 +41,7 @@ public class ImportEmlAttchMentsServiceImpl implements ImportEmlAttchMentsServic
     @Override
     public void saveAttachments(String importEmlId, String fileName, Long fileSize, InputStream file) {
         try {
-            LocalDate currentDate = LocalDate.now();
-            String fullPath = Y9FileStore.buildPath(Y9Context.getSystemName(), "eml-attchMents",
-                currentDate.getYear() + "", currentDate.getMonthValue() + "");
-            Y9FileStore y9FileStore = y9FileStoreService.uploadFile(file, fullPath, fileName);
+            Y9FileStore y9FileStore = y9FileStoreService.uploadFile(file, fileName);
 
             ImportEmlAttchMents attch = new ImportEmlAttchMents();
             attch.setId(Y9IdGenerator.genId());
